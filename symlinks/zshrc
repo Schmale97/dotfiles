@@ -35,9 +35,6 @@ alias rm=trash
 alias bbd="brew bundle dump --force --describe"
 # Load history into shell (shareHistory alternative)
 alias lh='fc -RI; echo "loaded and showing..."; history;'
-alias npm="$DOTFILES/scripts/node_package_managers.zsh npm"
-alias pnpm="$DOTFILES/scripts/node_package_managers.zsh pnpm"
-alias yarn="$DOTFILES/scripts/node_package_managers.zsh yarn"
 alias pn='pnpm'
 ###############################################
 
