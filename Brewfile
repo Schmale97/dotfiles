@@ -1,20 +1,19 @@
 tap "homebrew/bundle"
-tap "homebrew/cask"
 tap "homebrew/cask-fonts"
-tap "homebrew/core"
 tap "mas-cli/mas"
+tap "oven-sh/bun"
 # Plugin manager for zsh, inspired by antigen and antibody
 brew "antidote"
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
 # Dependency manager for Cocoa projects
-brew "cocoapods"
+brew "cocoapods", link: false
 # Contentful command-line tools
 brew "contentful-cli"
 # Pack, ship and run any application as a lightweight container
 brew "docker"
-# Modern replacement for 'ls'
-brew "exa"
+# Modern, maintained replacement for ls
+brew "eza"
 # Distributed revision control system
 brew "git"
 # Development kit for the Java programming language
@@ -35,20 +34,22 @@ brew "neovim"
 brew "openjdk@11"
 # Development kit for the Java programming language
 brew "openjdk@17"
+# Search tool like grep and The Silver Searcher
+brew "ripgrep"
 # Rust toolchain installer
 brew "rustup-init"
 # Cross-shell prompt for astronauts
 brew "starship"
 # Tool to build, change, and version infrastructure
 brew "terraform"
-# CLI tool to generate terraform files from existing infrastructure
-brew "terraformer"
 # Terminal multiplexer
 brew "tmux"
 # CLI tool that moves files or folder to the trash
 brew "trash"
 # UNIX shell (command interpreter)
 brew "zsh"
+# Incredibly fast JavaScript runtime, bundler, transpiler and package manager - all in one.
+brew "oven-sh/bun/bun"
 # GPU-accelerated terminal emulator
 cask "alacritty"
 # Tools for building Android applications
@@ -96,7 +97,6 @@ vscode "ms-vsliveshare.vsliveshare"
 vscode "nrwl.angular-console"
 vscode "quicktype.quicktype"
 vscode "rangav.vscode-thunder-client"
-vscode "redhat.java"
 vscode "redhat.vscode-yaml"
 vscode "ritwickdey.LiveServer"
 vscode "rust-lang.rust-analyzer"
@@ -111,6 +111,7 @@ vscode "vscjava.vscode-java-debug"
 vscode "vscjava.vscode-java-dependency"
 vscode "vscjava.vscode-java-pack"
 vscode "vscjava.vscode-maven"
+vscode "vscjava.vscode-gradle"
 vscode "vscode-icons-team.vscode-icons"
 vscode "wix.vscode-import-cost"
 vscode "yzhang.markdown-all-in-one"
