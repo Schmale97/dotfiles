@@ -6,6 +6,8 @@ tap "oven-sh/bun"
 brew "antidote"
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
+# Interpreted, interactive, object-oriented programming language
+brew "python@3.12"
 # Dependency manager for Cocoa projects
 brew "cocoapods", link: false
 # Contentful command-line tools
@@ -16,12 +18,12 @@ brew "docker"
 brew "eza"
 # Distributed revision control system
 brew "git"
+# OpenType text shaping engine
+brew "harfbuzz"
 # Development kit for the Java programming language
 brew "openjdk"
 # Open-source build automation tool based on the Groovy and Kotlin DSL
 brew "gradle"
-# Interpreted, interactive, object-oriented programming language
-brew "python@3.11"
 # User-friendly cURL replacement (command-line HTTP client)
 brew "httpie"
 # Bare libuv bindings for lua
@@ -34,6 +36,10 @@ brew "neovim"
 brew "openjdk@11"
 # Development kit for the Java programming language
 brew "openjdk@17"
+# Fast, disk space efficient package manager
+brew "pnpm"
+# Interpreted, interactive, object-oriented programming language
+brew "python@3.11"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
 # Rust toolchain installer
@@ -78,8 +84,9 @@ cask "postman"
 cask "spotify"
 # Open-source code editor
 cask "visual-studio-code"
+mas "iMovie", id: 408981434
 mas "Xcode", id: 497799835
-vscode "42Crunch.vscode-openapi"
+vscode "42crunch.vscode-openapi"
 vscode "aaron-bond.better-comments"
 vscode "alexdima.vscode-lcov"
 vscode "bradlc.vscode-tailwindcss"
@@ -91,27 +98,30 @@ vscode "esbenp.prettier-vscode"
 vscode "firsttris.vscode-jest-runner"
 vscode "hashicorp.terraform"
 vscode "jsayol.firebase-explorer"
+vscode "mathiasfrohlich.kotlin"
 vscode "mikestead.dotenv"
 vscode "ms-azuretools.vscode-docker"
 vscode "ms-vsliveshare.vsliveshare"
 vscode "nrwl.angular-console"
 vscode "quicktype.quicktype"
 vscode "rangav.vscode-thunder-client"
+vscode "redhat.java"
 vscode "redhat.vscode-yaml"
-vscode "ritwickdey.LiveServer"
+vscode "ritwickdey.liveserver"
 vscode "rust-lang.rust-analyzer"
 vscode "serayuzgur.crates"
 vscode "streetsidesoftware.code-spell-checker"
 vscode "svelte.svelte-vscode"
 vscode "tamasfe.even-better-toml"
 vscode "toba.vsfire"
-vscode "VisualStudioExptTeam.intellicode-api-usage-examples"
-vscode "VisualStudioExptTeam.vscodeintellicode"
+vscode "visualstudioexptteam.intellicode-api-usage-examples"
+vscode "visualstudioexptteam.vscodeintellicode"
+vscode "vscjava.vscode-gradle"
 vscode "vscjava.vscode-java-debug"
 vscode "vscjava.vscode-java-dependency"
 vscode "vscjava.vscode-java-pack"
+vscode "vscjava.vscode-java-test"
 vscode "vscjava.vscode-maven"
-vscode "vscjava.vscode-gradle"
 vscode "vscode-icons-team.vscode-icons"
 vscode "wix.vscode-import-cost"
 vscode "yzhang.markdown-all-in-one"
