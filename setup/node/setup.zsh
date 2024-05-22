@@ -19,6 +19,7 @@ corepack prepare pnpm@latest --activate
 # # Install Global NPM Packages
 npm install --location=global firebase-tools
 npm install --location=global trash-cli
+npm install --location=global turbo
 
 echo "Global NPM Packages Installed:"
 npm list --location=global --depth=0

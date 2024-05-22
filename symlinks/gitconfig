@@ -2,6 +2,9 @@
 	email = 71267909+Schmale97@users.noreply.github.com
 	name = Callum Smale
 
+[init]
+    defaultBranch = main
+
 [core]
 	editor = code --wait
 
