@@ -5,7 +5,9 @@ export HOMEBREW_BUNDLE_FILE="$DOTFILES/Brewfile"
 export NULLCMD=bat
 # Syntax highlighting for man pages using bat
 export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+export JAVA_HOME=`/usr/libexec/java_home`
 export NVM_DIR="$([ -z "${XDG_CONFIG_HOME-}" ] && printf %s "${HOME}/.nvm" || printf %s "${XDG_CONFIG_HOME}/nvm")"
+
 ###############################################
 
 ############# Change ZSH Options ##############
@@ -35,9 +37,9 @@ alias rm=trash
 alias bbd="brew bundle dump --force --describe"
 # Load history into shell (shareHistory alternative)
 alias lh='fc -RI; echo "loaded and showing..."; history;'
-alias npm="$DOTFILES/scripts/node_package_managers.zsh npm"
-alias pnpm="$DOTFILES/scripts/node_package_managers.zsh pnpm"
-alias yarn="$DOTFILES/scripts/node_package_managers.zsh yarn"
+# alias npm="$DOTFILES/scripts/node_package_managers.zsh npm"
+# alias pnpm="$DOTFILES/scripts/node_package_managers.zsh pnpm"
+# alias yarn="$DOTFILES/scripts/node_package_managers.zsh yarn"
 alias pn='pnpm'
 ###############################################
 
@@ -46,10 +48,13 @@ path=(
   $(brew --prefix)/bin
   $HOME/.cargo/bin 
   "/opt/homebrew/opt/openjdk/bin"
+  "/opt/homebrew/opt/openjdk@17/bin"
   $path
   "/Applications/Visual Studio Code.app/Contents/Resources/app/bin"
 )
 # Remove duplicates from path
+
+
 typeset -U path
 ###############################################
 

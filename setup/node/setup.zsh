@@ -12,13 +12,12 @@ if [ $(nvm current) = "none" ]; then
 else
   echo "Current node verison $(nvm current)"
 fi
-
 corepack enable
 corepack prepare pnpm@latest --activate
 
 # # Install Global NPM Packages
-npm install --location=global firebase-tools
-npm install --location=global trash-cli
+pnpm install firebase-tools --global
+pnpm install trash-cli --global
 
 echo "Global NPM Packages Installed:"
 npm list --location=global --depth=0

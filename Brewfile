@@ -21,10 +21,10 @@ brew "git"
 brew "openjdk"
 # Open-source build automation tool based on the Groovy and Kotlin DSL
 brew "gradle"
-# Interpreted, interactive, object-oriented programming language
-brew "python@3.11"
 # User-friendly cURL replacement (command-line HTTP client)
 brew "httpie"
+# Interpreted, interactive, object-oriented programming language
+brew "python@3.11"
 # Bare libuv bindings for lua
 brew "luv"
 # Mac App Store command-line interface
@@ -69,6 +69,8 @@ cask "logitech-g-hub"
 cask "nordpass"
 # VPN client for secure internet access and private browsing
 cask "nordvpn"
+# Knowledge base that works on top of a local folder of plain text Markdown files
+cask "obsidian"
 # WebKit based web browser
 cask "orion"
 # Collaboration platform for API development
@@ -101,6 +103,7 @@ vscode "redhat.vscode-yaml"
 vscode "ritwickdey.LiveServer"
 vscode "rust-lang.rust-analyzer"
 vscode "serayuzgur.crates"
+vscode "stevencl.addDocComments"
 vscode "streetsidesoftware.code-spell-checker"
 vscode "svelte.svelte-vscode"
 vscode "tamasfe.even-better-toml"
