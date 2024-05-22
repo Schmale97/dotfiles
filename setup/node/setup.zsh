@@ -18,6 +18,8 @@ corepack prepare pnpm@latest --activate
 # # Install Global NPM Packages
 pnpm install firebase-tools --global
 pnpm install trash-cli --global
+pnpm install turbo --global
+pnpm install @ionic/cli --global
 
 echo "Global NPM Packages Installed:"
-npm list --location=global --depth=0
+pnpm list --global

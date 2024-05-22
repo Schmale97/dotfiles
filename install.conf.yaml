@@ -5,7 +5,7 @@
       stdout: true
       stderr: true
 
-- clean: ['~']
+- clean: ["~"]
 
 - link:
     ~/.zshrc:
@@ -16,20 +16,23 @@
       path: symlinks/gitconfig
     ~/.tmux.conf:
       path: symlinks/tmux.conf
+    ~/nvim/init.lua:
+      create: true
+      path: symlinks/nvim/init.lua
     ~/.config/bat:
       create: true
       path: symlinks/config/bat
     ~/.config/starship.toml:
       create: true
       path: symlinks/config/starship.toml
-    ~/.config/alacritty.yml:
+    ~/alacritty.yml:
       create: true
       path: symlinks/config/alacritty.yml
-    
 
 - create:
     - ~/Morrisons
     - ~/Repositories
+    - ~/.zfunc
 
 - shell:
     - command: ./setup/homebrew/setup.zsh

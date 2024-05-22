@@ -28,19 +28,15 @@ setopt globDots
 ###############################################
 
 ############### Create Aliases ################
-alias ls='exa'
+alias ls='eza'
 alias cat='bat'
-alias exa='exa -laFh --git'
+alias eza='eza -laFh --git'
 alias trail='<<<${(F)path}'
 alias ftrail='<<<${(F)fpath}'
 alias rm=trash
 alias bbd="brew bundle dump --force --describe"
 # Load history into shell (shareHistory alternative)
 alias lh='fc -RI; echo "loaded and showing..."; history;'
-# alias npm="$DOTFILES/scripts/node_package_managers.zsh npm"
-# alias pnpm="$DOTFILES/scripts/node_package_managers.zsh pnpm"
-# alias yarn="$DOTFILES/scripts/node_package_managers.zsh yarn"
-alias pn='pnpm'
 ###############################################
 
 ####### Add Locations to $PATH Variable #######
@@ -61,6 +57,7 @@ typeset -U path
 ############### Use ZSH Plugins ###############
 # Load statically generatted antibody 
 source $DOTFILES/zsh_plugins.zsh
+fpath+=~/.zfunc
 # Remove duplicates from fpath
 typeset -U fpath
 
@@ -102,3 +99,5 @@ load-nvmrc
 # source "$(brew --prefix)/share/google-cloud-sdk/path.zsh.inc"
 # source "$(brew --prefix)/share/google-cloud-sdk/completion.zsh.inc"
 ###############################################
+# bun completions
+[ -s "/usr/local/Cellar/bun/1.0.1/share/zsh/site-functions/_bun" ] && source "/usr/local/Cellar/bun/1.0.1/share/zsh/site-functions/_bun"
