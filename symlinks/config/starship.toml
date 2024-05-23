@@ -4,7 +4,6 @@
 format = """
 $all\
 ${custom.firebase}\
-$line_break\
 $jobs\
 $battery\
 $time\
