@@ -84,8 +84,11 @@ require("lazy").setup({
     build = ":TSUpdate",
     config = function()
       require("nvim-treesitter").install({
-        "swift", "lua", "nix", "bash", "json", "yaml", "toml", "markdown",
-        "javascript", "typescript", "tsx", "kotlin", "java", "rust",
+        "swift", "kotlin", "java", "dart", -- mobile
+        "rust", "python", "sql", -- backends
+        "javascript", "typescript", "tsx", "astro", "html", "css", -- web
+        "hcl", "terraform", "dockerfile", -- infra
+        "lua", "nix", "bash", "json", "yaml", "toml", "markdown", "markdown_inline",
       })
       vim.api.nvim_create_autocmd("FileType", {
         callback = function(args)
@@ -127,7 +130,24 @@ require("lazy").setup({
       vim.lsp.config("lua_ls", {
         settings = { Lua = { diagnostics = { globals = { "vim", "rex" } } } },
       })
-      vim.lsp.enable({ "sourcekit", "lua_ls", "nixd", "ts_ls" })
+      vim.lsp.config("rust_analyzer", {
+        settings = { ["rust-analyzer"] = { check = { command = "clippy" } } },
+      })
+
+      -- Language servers come from Nix (modules/home/neovim.nix) and some are
+      -- server only, so only start the ones installed on this Mac.
+      local servers = {
+        "sourcekit", "rust_analyzer", "basedpyright", "ruff",
+        "ts_ls", "astro", "tailwindcss", "html", "cssls", "jsonls",
+        "terraformls", "tflint", "dockerls", "docker_compose_language_service",
+        "yamlls", "lua_ls", "nixd",
+      }
+      for _, name in ipairs(servers) do
+        local cmd = (vim.lsp.config[name] or {}).cmd
+        if type(cmd) == "function" or (type(cmd) == "table" and vim.fn.executable(cmd[1]) == 1) then
+          vim.lsp.enable(name)
+        end
+      end
 
       map("n", "gd", vim.lsp.buf.definition, { desc = "Go to definition" })
       map("n", "<leader>e", vim.diagnostic.open_float, { desc = "Line diagnostics" })
@@ -142,12 +162,22 @@ require("lazy").setup({
     opts = {
       formatters_by_ft = {
         swift = { "swiftformat" },
+        rust = { "rustfmt" },
+        python = { "ruff_organize_imports", "ruff_format" },
+        dart = { "dart_format" },
+        terraform = { "terraform_fmt" },
         lua = { "stylua" },
         nix = { "nixfmt" },
+        -- prettierd uses each project's own Prettier config and plugins
+        -- (e.g. prettier-plugin-astro)
         javascript = { "prettierd" },
         typescript = { "prettierd" },
         typescriptreact = { "prettierd" },
+        astro = { "prettierd" },
+        html = { "prettierd" },
+        css = { "prettierd" },
         json = { "prettierd" },
+        yaml = { "prettierd" },
       },
       format_on_save = { timeout_ms = 1000, lsp_format = "fallback" },
     },
@@ -175,6 +205,29 @@ require("lazy").setup({
       workspaces = { { name = "notes", path = vim.env.NOTES_DIR or "~/Notes" } },
       daily_notes = { folder = "Daily" },
       picker = { name = "fzf-lua" },
+    },
+  },
+
+  -- Flutter: run with hot reload, pick devices/emulators, and Dart's language
+  -- server. Uses the project's FVM-pinned SDK when there is one.
+  {
+    "nvim-flutter/flutter-tools.nvim",
+    ft = "dart",
+    dependencies = { "nvim-lua/plenary.nvim" },
+    keys = {
+      { "<leader>Fr", "<cmd>FlutterRun<cr>", desc = "Flutter run" },
+      { "<leader>Fd", "<cmd>FlutterDevices<cr>", desc = "Flutter devices" },
+      { "<leader>Fe", "<cmd>FlutterEmulators<cr>", desc = "Flutter emulators" },
+      { "<leader>FR", "<cmd>FlutterRestart<cr>", desc = "Hot restart" },
+      { "<leader>Fq", "<cmd>FlutterQuit<cr>", desc = "Quit app" },
+    },
+    opts = {
+      fvm = true,
+      lsp = {
+        capabilities = function(config)
+          return vim.tbl_deep_extend("force", config, require("blink.cmp").get_lsp_capabilities())
+        end,
+      },
     },
   },
 

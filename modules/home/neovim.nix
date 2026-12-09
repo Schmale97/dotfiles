@@ -1,4 +1,10 @@
-{ config, pkgs, settings, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  settings,
+  ...
+}:
 {
   programs.neovim = {
     enable = true;
@@ -16,15 +22,30 @@
   xdg.configFile."nvim".source =
     config.lib.file.mkOutOfStoreSymlink "${settings.dotfiles}/config/nvim";
 
-  # Language servers, formatters and the tree-sitter CLI. Swift's language
-  # server (sourcekit-lsp) comes with Xcode.
-  home.packages = with pkgs; [
-    tree-sitter
-    lua-language-server
-    stylua
-    nixd
-    nixfmt
-    typescript-language-server
-    prettierd
-  ];
+  # Language servers and formatters. Every Mac gets what's needed to edit
+  # config and notes; the project languages are server only. A few come from
+  # elsewhere: sourcekit-lsp with Xcode, rust-analyzer with rustup, and Dart's
+  # server with Flutter.
+  home.packages =
+    with pkgs;
+    [
+      tree-sitter
+      lua-language-server
+      stylua
+      nixd
+      nixfmt
+      yaml-language-server
+      vscode-langservers-extracted # HTML, CSS, JSON
+      prettierd
+    ]
+    ++ lib.optionals (settings.role == "server") [
+      typescript-language-server
+      astro-language-server
+      tailwindcss-language-server
+      basedpyright
+      ruff
+      terraform-ls
+      dockerfile-language-server
+      docker-compose-language-service
+    ];
 }

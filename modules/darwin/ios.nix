@@ -18,6 +18,8 @@
       "fastlane"
       # Lets sourcekit-lsp (Swift in Neovim) understand .xcodeproj projects
       "xcode-build-server"
+      # iOS dependencies for Flutter plugins and Capacitor
+      "cocoapods"
     ];
 
     casks = [

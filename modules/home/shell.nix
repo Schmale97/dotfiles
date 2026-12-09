@@ -1,6 +1,11 @@
 # zsh, prompt and everyday CLI tools. Replaces symlinks/zshrc, symlinks/zshenv,
 # antidote and the bat/starship symlinks from the old dotbot setup.
-{ pkgs, settings, ... }:
+{
+  lib,
+  pkgs,
+  settings,
+  ...
+}:
 let
   pm = "${settings.dotfiles}/scripts/node_package_managers.zsh";
 in
@@ -38,11 +43,16 @@ in
       rebuild = "sudo darwin-rebuild switch --flake ${settings.dotfiles}#${settings.hostname}";
     };
 
-    initContent = ''
-      setopt histNoStore
-      setopt incAppendHistoryTime
-      setopt globDots
-    '';
+    initContent = lib.mkMerge [
+      # fzf-tab: Tab opens a fuzzy-searchable menu. It has to load after
+      # compinit (570) and before autosuggestions (700) wrap the widgets.
+      (lib.mkOrder 600 "source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh")
+      ''
+        setopt histNoStore
+        setopt incAppendHistoryTime
+        setopt globDots
+      ''
+    ];
   };
 
   home.sessionVariables = {
@@ -53,6 +63,7 @@ in
   home.sessionPath = [ "$HOME/.cargo/bin" ];
 
   home.packages = with pkgs; [
+    zsh-completions # extra completions for many CLIs
     ripgrep
     fd
     jq
@@ -80,7 +91,27 @@ in
     icons = "auto";
   };
 
-  programs.fzf.enable = true;
+  # Ctrl+T (files) and Alt+C (folders); Ctrl+R belongs to atuin below.
+  programs.fzf = {
+    enable = true;
+    historyWidget.command = "";
+  };
+
+  # Completions with descriptions for 1,000+ CLIs (git, gh, gcloud, terraform,
+  # flutter, docker...), on top of the ones each tool ships.
+  programs.carapace.enable = true;
+
+  # Searchable shell history, synced between your Macs once you run
+  # `atuin login` (or `atuin register`). Ctrl+R opens it; the up arrow stays
+  # as prefix search.
+  programs.atuin = {
+    enable = true;
+    flags = [ "--disable-up-arrow" ];
+    settings = {
+      style = "compact";
+      inline_height = 20;
+    };
+  };
   programs.zoxide.enable = true; # `z <part of a path>` to jump around
 
   # Loads per-project environments from .envrc / flake.nix automatically.

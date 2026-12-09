@@ -2,8 +2,10 @@
 
 My Mac setup as code: [nix-darwin](https://github.com/nix-darwin/nix-darwin) for the system,
 [home-manager](https://github.com/nix-community/home-manager) for my user, and Homebrew (driven by
-nix-darwin) for GUI apps. Built for an Apple Silicon Mac mini used for iOS development with
-Neovim + Rex, plus a MacBook I work from.
+nix-darwin) for GUI apps. Built for an Apple Silicon Mac mini used for development with
+Neovim + Rex, plus a MacBook I work from. The mini covers backends (Rust, Node, Python), apps
+(native iOS and Android, Flutter, Capacitor), web (Astro) and deploying with Terraform, gcloud,
+Supabase and Vercel.
 
 ## My machines
 
@@ -14,7 +16,7 @@ Each Mac is an entry in `hosts` in `settings.nix` with a role:
 | Shell, git, Neovim, Rex, Tailscale, apps | ✓ | ✓ |
 | AeroSpace, firewall, Claude Code + Antigravity with global rules | ✓ | ✓ |
 | Obsidian notes in `~/Notes`, synced through git | ✓ | ✓ |
-| Xcode, iOS tools, mise runtimes, Rust, OrbStack | ✓ | |
+| Languages and SDKs (see [Languages](#languages-and-where-versions-come-from)), Xcode, Android Studio, OrbStack, cloud CLIs | ✓ | |
 | SSH server, never sleeps | ✓ | |
 | `ssh mac-mini` set up | | ✓ |
 
@@ -64,8 +66,8 @@ To add another Mac, add an entry to `hosts` and run the bootstrap with its name.
 
 | It's... | Put it in | Why |
 |---|---|---|
-| A language with an official version manager (Rust, Swift/Xcode, Go) | That manager: `rustup` + `rust-toolchain.toml`, `xcodes` + `.xcode-version`, `go.mod` | The official tool already pins versions; wrapping it adds conflicts |
-| Another language runtime (Node, Java, Python...) or a global npm CLI | mise, in `modules/home/dev.nix` | No official manager, so mise replaces the nvm/pyenv/sdkman patchwork |
+| A language whose ecosystem has its own version manager (Rust, Swift/Xcode, Python, Flutter, Go) | That manager: rustup, xcodes, uv, FVM, `go.mod` | It already pins versions and does more than switch them; wrapping it adds conflicts |
+| Another runtime (Node, Java, Terraform...) or a global npm CLI | mise, in `modules/home/dev.nix` | No standard manager, so mise replaces the nvm/sdkman/tfenv patchwork |
 | A GUI app | `casks` in `modules/darwin/homebrew.nix` | Homebrew has far more Mac apps than Nix |
 | An iOS command-line tool | `brews` in `modules/darwin/ios.nix` (server only) | Homebrew tracks Apple's toolchain better |
 | Any other CLI tool | `home.packages`, or a `programs.<name>` module | Pinned by `flake.lock`, rolls back cleanly |
@@ -115,11 +117,16 @@ These can't be fully automated on macOS. Server-only items are marked (server).
 - [ ] **Xcode accounts** (server): Xcode → Settings → Accounts → add your Apple ID. For signing
       certificates, use `fastlane match` if you have a match repo, otherwise let Xcode manage them.
 - [ ] **Devices** (server): plug in each iPhone/iPad, trust the Mac, and turn on Developer Mode.
+- [ ] **Android** (server): run `scripts/android.sh` (accept Google's licences when asked), open
+      Android Studio once to finish its setup, then check everything with `flutter doctor`.
+- [ ] **Clouds** (server): `gcloud auth login` and `gcloud auth application-default login`,
+      `supabase login`, `vercel login`, `firebase login`.
 - [ ] **Tailscale**: open it and sign in with the same account on every Mac. Pair Rex's iOS
       app by scanning its QR code.
 - [ ] **AeroSpace**: open it once and grant Accessibility access, then log out and back in
       (needed for the single-Space setting). Keys are listed at the top of its config.
 - [ ] **Agents**: run `claude` and `agy` once each to sign in.
+- [ ] **Shell history sync**: `atuin register` on the first Mac, `atuin login` on the others.
 - [ ] **Screen Sharing** (server): System Settings → General → Sharing → Screen Sharing.
 - [ ] **Permissions**: grant what Rex, OrbStack and others ask for (Accessibility, Full Disk
       Access...). macOS won't let these be scripted.
@@ -128,6 +135,34 @@ These can't be fully automated on macOS. Server-only items are marked (server).
 - [ ] **FileVault**: System Settings → Privacy & Security → FileVault.
 - [ ] **Neovim**: open `nvim` once so lazy.nvim installs plugins, then run `:checkhealth` and
       `:checkhealth xcodebuild`. In each Xcode project, run `:XcodebuildSetup` once.
+
+## Languages and where versions come from
+
+Global versions are only defaults. Each project pins its own in the file shown, and the tool
+switches automatically when you `cd` in.
+
+| Stack | Managed by | Project pins it in |
+|---|---|---|
+| Rust | rustup | `rust-toolchain.toml` |
+| Node, pnpm | mise | `.nvmrc` / `.node-version`, `packageManager` in package.json, or `mise.toml` |
+| Python | uv (`uv python install`, `uv add`, `uv run`) | `.python-version`, `pyproject.toml` + `uv.lock` |
+| Flutter / Dart | FVM (`fvm use 3.x`) | `.fvmrc` |
+| Swift / iOS | xcodes (`scripts/xcode.sh`) | `.xcode-version` |
+| Android SDK | `scripts/android.sh` (sdkmanager) | Gradle downloads each project's build tools |
+| Java (Gradle/Android) | mise | `mise.toml` |
+| Terraform | mise | `.terraform-version` |
+| Capacitor, Astro, Vercel/Firebase CLIs | Node via mise | `package.json` |
+
+Cloud CLIs: `gcloud` (with the GKE auth plugin), `supabase` (its local stack runs on
+OrbStack), `vercel`, `firebase`. Each signs in once per Mac and keeps its token outside this repo.
+
+**Android phone**: turn on Developer options → USB debugging, plug it into the mini and accept
+the prompt; `adb devices` should list it. For wireless debugging (same Wi-Fi as the mini),
+use Developer options → Wireless debugging → Pair, then `adb pair <ip:port>` and `adb connect`.
+Flutter and Android Studio then show it as a device.
+
+**Shell**: Tab opens a fuzzy menu (fzf-tab, with carapace's completions), Ctrl+R searches
+history synced across your Macs (atuin), Ctrl+T finds files, and `git diff` uses delta.
 
 ## Notes
 

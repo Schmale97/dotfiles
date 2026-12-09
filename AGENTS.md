@@ -23,8 +23,11 @@ Decide in this order and use the first match:
    - Rust → `rustup` (from Nix) + the project's `rust-toolchain.toml`. Do not add `rust` to mise.
    - Xcode / Swift → `xcodes` + `.xcode-version` (see `scripts/xcode.sh`). Never install Xcode
      through `masApps`.
+   - Python → uv (in `modules/home/dev.nix`) + `.python-version` / `uv.lock`. Not mise.
+   - Flutter → FVM + `.fvmrc`. Not mise.
+   - Android SDK packages → the pinned list in `scripts/android.sh`.
    - Go → the `go` / `toolchain` lines in `go.mod`.
-2. **A language runtime without an official manager** (Node, pnpm, Java, Gradle, Python...)
+2. **A runtime without a standard manager** (Node, pnpm, Java, Gradle, Terraform...)
    → mise, in `programs.mise.globalConfig` in `modules/home/dev.nix` (server only). Global npm CLIs use the
    `npm:<package>` backend there. Never `npm install -g`.
 3. **A GUI app** → `homebrew.casks` in `modules/darwin/homebrew.nix`. Check the cask name exists.

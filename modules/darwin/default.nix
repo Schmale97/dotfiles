@@ -14,11 +14,12 @@
   ]
   ++ lib.optionals (settings.role == "server") [
     ./ios.nix
+    ./android.nix
     ./remote-access.nix
   ];
 
   nixpkgs.hostPlatform = "aarch64-darwin";
-  nixpkgs.config.allowUnfree = true; # needed for terraform
+  nixpkgs.config.allowUnfree = true; # some dev tools have non-free licences
 
   # Nix is installed with the Determinate Systems installer, which manages the
   # Nix daemon and nix.conf itself (flakes are on by default), so nix-darwin

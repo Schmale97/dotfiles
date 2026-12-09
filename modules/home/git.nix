@@ -24,6 +24,16 @@
     ignores = [ ".DS_Store" ];
   };
 
+  # Syntax-highlighted diffs with line numbers in git diff/log/show.
+  programs.delta = {
+    enable = true;
+    enableGitIntegration = true;
+    options = {
+      navigate = true; # n/N jump between files
+      line-numbers = true;
+    };
+  };
+
   programs.gh.enable = true;
   programs.lazygit.enable = true;
 }

@@ -93,6 +93,13 @@ if [[ "$ROLE" == "server" ]]; then
     step "Installing the stable Rust toolchain"
     rustup default stable
   fi
+  rustup component add rust-analyzer # Rust language server for Neovim
+
+  if [[ ! -e "$HOME/fvm/default" ]]; then
+    step "Installing Flutter (stable) with FVM"
+    fvm install stable </dev/tty
+    fvm global stable </dev/tty
+  fi
 fi
 
 # 7. SSH key for GitHub --------------------------------------------------------------------
@@ -126,6 +133,8 @@ if [[ "$ROLE" == "server" ]]; then
   1. Sign in to the App Store, then run: rebuild
   2. Install Xcode:            $DOTFILES/scripts/xcode.sh
   3. Xcode > Settings > Accounts: add your Apple ID
+     Android SDK + emulator:   $DOTFILES/scripts/android.sh
+     Sign in to clouds:        gcloud auth login, supabase login, vercel login
   4. Open Tailscale and sign in
   5. System Settings > General > Sharing: turn on Screen Sharing
   6. Grant any permissions apps ask for (Rex, OrbStack...)
