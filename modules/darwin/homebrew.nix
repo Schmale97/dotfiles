@@ -6,6 +6,9 @@
 {
   homebrew = {
     enable = true;
+    # Puts Homebrew's bin folder on PATH and loads its zsh completions
+    # (rex, aerospace, xcodes...). Off by default in nix-darwin.
+    enableZshIntegration = true;
 
     onActivation = {
       autoUpdate = true;
