@@ -21,8 +21,10 @@
       # client it attaches to sessions running on the server.
       "rex-app"
 
-      # Google's coding agent (`agy`). Reads AGENTS.md like other agents.
-      "antigravity-cli"
+      # Coding agents. Casks rather than Nix because they ship updates almost
+      # daily and update themselves. Global rules: modules/home/agents.nix.
+      "claude-code"
+      "antigravity-cli" # Google's agent (`agy`)
 
       # Private network between your devices; how the laptop reaches the mini
       "tailscale-app"

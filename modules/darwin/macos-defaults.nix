@@ -52,6 +52,16 @@
     };
   };
 
+  # Built-in firewall. Signed apps (including macOS's SSH and Screen Sharing,
+  # and Tailscale) can still accept connections; stealth mode stops the Mac
+  # answering pings and port probes from devices that aren't allowed in.
+  networking.applicationFirewall = {
+    enable = true;
+    enableStealthMode = true;
+    allowSigned = true;
+    allowSignedApp = true;
+  };
+
   # Caps Lock becomes Escape: much nicer in Neovim.
   system.keyboard = {
     enableKeyMapping = true;

@@ -7,6 +7,8 @@
     ./ssh.nix
     ./neovim.nix
     ./rex.nix
+    ./aerospace.nix
+    ./agents.nix
   ]
   ++ lib.optionals (settings.role == "server") [ ./dev.nix ];
 

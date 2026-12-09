@@ -12,6 +12,7 @@ Each Mac is an entry in `hosts` in `settings.nix` with a role:
 | | Server (`mac-mini`) | Client (`macbook`, placeholder name) |
 |---|---|---|
 | Shell, git, Neovim, Rex, Tailscale, apps | ✓ | ✓ |
+| AeroSpace, firewall, Claude Code + Antigravity with global rules | ✓ | ✓ |
 | Xcode, iOS tools, mise runtimes, Rust, OrbStack | ✓ | |
 | SSH server, never sleeps | ✓ | |
 | `ssh mac-mini` set up | | ✓ |
@@ -53,6 +54,8 @@ To add another Mac, add an entry to `hosts` and run the bootstrap with its name.
 | Add a GUI app | add it to `casks` in `modules/darwin/homebrew.nix`, then `rebuild` |
 | Add a CLI tool | `home.packages` in `modules/home/shell.nix` (every Mac) or `dev.nix` (server only), then `rebuild` |
 | Change a runtime version | edit `programs.mise.globalConfig` in `modules/home/dev.nix` |
+| Change your rules for AI agents | edit `config/agents/global.md`, then `rebuild` |
+| Change window manager keys | edit `config/aerospace/aerospace.toml` (reloads by itself) |
 | Find a package or option | [search.nixos.org](https://search.nixos.org/packages), [nix-darwin options](https://nix-darwin.github.io/nix-darwin/manual/), [home-manager options](https://home-manager-options.extranix.com/) |
 
 ### Where does a new tool go?
@@ -65,7 +68,8 @@ To add another Mac, add an entry to `hosts` and run the bootstrap with its name.
 | An iOS command-line tool | `brews` in `modules/darwin/ios.nix` (server only) | Homebrew tracks Apple's toolchain better |
 | Any other CLI tool | `home.packages`, or a `programs.<name>` module | Pinned by `flake.lock`, rolls back cleanly |
 | A macOS setting | `modules/darwin/macos-defaults.nix` | No more `defaults write` scripts |
-| Config you tweak often (Neovim, Rex) | `config/`, symlinked | Edit without rebuilding |
+| Config you tweak often (Neovim, Rex, AeroSpace) | `config/`, symlinked | Edit without rebuilding |
+| A preference for every AI agent | `config/agents/global.md` | Loaded by Claude Code and Antigravity in every project |
 | Something macOS won't let you script | The manual checklist below | Sign-ins and permissions need a human |
 
 AI agents get the same rules, plus how to check changes, in [AGENTS.md](./AGENTS.md).
@@ -80,19 +84,23 @@ Commit `flake.lock` and `config/nvim/lazy-lock.json`: together they pin every ve
 flake.nix                    entry point; pins nixpkgs, nix-darwin, home-manager
 settings.nix                 name, email, SSH keys, and the hosts with their roles
 bootstrap.sh                 fresh-Mac setup
-modules/darwin/              system: macOS defaults, Homebrew apps, Touch ID sudo
+modules/darwin/              system: macOS defaults, firewall, Homebrew apps, AeroSpace, Touch ID sudo
   ios.nix, remote-access.nix   server only: iOS tools, SSH server, power settings
-modules/home/                user: zsh, starship, git, SSH, Neovim, Rex
+modules/home/                user: zsh, starship, git, SSH, Neovim, Rex, AeroSpace, agent rules
   dev.nix                      server only: mise runtimes, Rust, Terraform
 config/nvim/init.lua         Neovim (lazy.nvim): LSP, completion, tree-sitter, xcodebuild.nvim
 config/rex/init.lua          Rex key bindings
+config/aerospace/            AeroSpace window manager (keys listed at the top)
+config/agents/global.md      your rules for every AI agent, in every project
 config/starship.toml         prompt, including the Firebase project module
 scripts/xcode.sh             installs and selects the Xcode in .xcode-version
 AGENTS.md, CLAUDE.md         rules and checks for AI coding agents
 ```
 
-`config/nvim` and `config/rex/init.lua` are symlinked straight to this repo, so edits apply
-without a rebuild. Restart Neovim, or run `rex config check && rex config reload`.
+`config/nvim`, `config/rex/init.lua` and `config/aerospace` are symlinked straight to this repo,
+so edits apply without a rebuild. Restart Neovim, run `rex config check && rex config reload`,
+or just save (AeroSpace reloads itself). `config/agents/global.md` is copied into
+`~/.claude/CLAUDE.md` and `~/.gemini/GEMINI.md`, so `rebuild` after editing it.
 
 ## Manual checklist
 
@@ -106,6 +114,9 @@ These can't be fully automated on macOS. Server-only items are marked (server).
 - [ ] **Devices** (server): plug in each iPhone/iPad, trust the Mac, and turn on Developer Mode.
 - [ ] **Tailscale**: open it and sign in with the same account on every Mac. Pair Rex's iOS
       app by scanning its QR code.
+- [ ] **AeroSpace**: open it once and grant Accessibility access, then log out and back in
+      (needed for the single-Space setting). Keys are listed at the top of its config.
+- [ ] **Agents**: run `claude` and `agy` once each to sign in.
 - [ ] **Screen Sharing** (server): System Settings → General → Sharing → Screen Sharing.
 - [ ] **Permissions**: grant what Rex, OrbStack and others ask for (Accessibility, Full Disk
       Access...). macOS won't let these be scripted.

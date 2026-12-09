@@ -38,10 +38,13 @@ Decide in this order and use the first match:
    use `CustomUserPreferences` only when no option exists. Never add `defaults write` scripts.
 8. **App config files**
    - Config Nix can generate → the home-manager module's settings.
-   - Config edited often by hand (Neovim, Rex) → a file under `config/`, linked with
+   - Config edited often by hand (Neovim, Rex, AeroSpace) → a file under `config/`, linked with
      `config.lib.file.mkOutOfStoreSymlink "${settings.dotfiles}/config/..."` so it stays
      editable without a rebuild.
-9. **Can't be automated** (sign-ins, privacy permissions, FileVault, device pairing)
+9. **Personal preferences for AI agents** (writing style, commit style, safety rules)
+   → `config/agents/global.md`, which becomes `~/.claude/CLAUDE.md` and `~/.gemini/GEMINI.md`.
+   Rules specific to this repo stay in this file.
+10. **Can't be automated** (sign-ins, privacy permissions, FileVault, device pairing)
    → the manual checklist in README.md. Don't try to script around macOS's security prompts.
 
 ## Checking a change

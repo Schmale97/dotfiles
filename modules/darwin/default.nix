@@ -10,6 +10,7 @@
   imports = [
     ./homebrew.nix
     ./macos-defaults.nix
+    ./aerospace.nix
   ]
   ++ lib.optionals (settings.role == "server") [
     ./ios.nix
