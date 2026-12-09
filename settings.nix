@@ -18,4 +18,11 @@
   # Set to null to disable, e.g.
   #   work = { dir = "~/Work/"; email = "you@company.com"; };
   work = null;
+
+  # Public SSH keys allowed to log in to this Mac, e.g. your laptop's
+  # `cat ~/.ssh/id_ed25519.pub`. Public keys are safe to commit.
+  # Once this list has at least one key, password logins over SSH are turned off.
+  authorizedKeys = [
+    # "ssh-ed25519 AAAA... callum@laptop"
+  ];
 }

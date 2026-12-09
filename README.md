@@ -82,10 +82,35 @@ These can't be fully automated on macOS:
 - [ ] **Tailscale**: open it and sign in. Then pair Rex's iOS app by scanning its QR code.
 - [ ] **Permissions**: grant what Rex, OrbStack and others ask for (Accessibility, Full Disk
       Access...). macOS won't let these be scripted.
-- [ ] **GitHub**: `gh auth login` (it can generate and upload an SSH key for you).
+- [ ] **SSH from your laptop**: add the laptop's public key to `authorizedKeys` in
+      `settings.nix` and `rebuild` (see [Remote access](#remote-access)).
 - [ ] **FileVault**: System Settings → Privacy & Security → FileVault.
 - [ ] **Neovim**: open `nvim` once so lazy.nvim installs plugins, then run `:checkhealth` and
       `:checkhealth xcodebuild`. In each Xcode project, run `:XcodebuildSetup` once.
+
+## Remote access
+
+**GitHub**: `bootstrap.sh` creates an ed25519 key on each Mac (with a passphrase, stored in the
+macOS keychain), signs in with `gh` and uploads the key. Private keys never go in this repo;
+every machine gets its own, so you can revoke one without touching the others.
+
+**SSH into the mini**: Remote Login is on, limited to your user. Once `authorizedKeys` in
+`settings.nix` has a key, password logins are switched off, and only holders of a listed key
+can get in. Until then, passwords still work, so add your laptop's key early.
+
+On the laptop:
+
+```bash
+ssh-keygen -t ed25519            # if it has no key yet
+cat ~/.ssh/id_ed25519.pub        # paste into authorizedKeys, then rebuild on the mini
+ssh callum@mac-mini              # over Tailscale (MagicDNS name) or the local network
+```
+
+Check the settings sshd actually uses with `sudo sshd -T | grep -iE 'passwordauth|kbdinteractive|permitroot'`.
+
+**Keep SSH off the public internet.** Don't forward port 22 on your router; reach the mini
+from outside your home over Tailscale instead. Then SSH is only reachable from your own devices,
+and the traffic is encrypted twice (WireGuard, then SSH).
 
 ## Migrating from the old dotbot setup
 

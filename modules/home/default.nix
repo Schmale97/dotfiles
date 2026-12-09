@@ -4,6 +4,7 @@
   imports = [
     ./shell.nix
     ./git.nix
+    ./ssh.nix
     ./dev.nix
     ./neovim.nix
     ./rex.nix

@@ -81,6 +81,24 @@ if ! rustup toolchain list 2>/dev/null | grep -q stable; then
   rustup default stable
 fi
 
+# 7. SSH key for GitHub --------------------------------------------------------------------
+# One key per machine, generated here and never copied around. Prompts read
+# from the terminal because stdin is this script when run through curl | bash.
+if [[ ! -f "$HOME/.ssh/id_ed25519" ]]; then
+  step "Creating an SSH key (choose a passphrase; macOS keychain remembers it)"
+  mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
+  ssh-keygen -t ed25519 -C "$(whoami)@$HOST" -f "$HOME/.ssh/id_ed25519" </dev/tty
+  ssh-add --apple-use-keychain "$HOME/.ssh/id_ed25519" </dev/tty
+fi
+
+if ! gh auth status >/dev/null 2>&1; then
+  step "Signing in to GitHub (say yes when asked to upload your SSH key)"
+  gh auth login --hostname github.com --git-protocol ssh --web </dev/tty
+fi
+
+# Point this repo at SSH now that a key exists, so pushes don't need a token.
+git -C "$DOTFILES" remote set-url origin "git@github.com:Schmale97/dotfiles.git"
+
 step "Done"
 cat <<EOF
 
@@ -92,6 +110,6 @@ Still to do by hand (see README.md for details):
   3. Xcode > Settings > Accounts: add your Apple ID
   4. Open Tailscale and sign in
   5. Grant any permissions apps ask for (Rex, OrbStack...)
-  6. Generate an SSH key and add it to GitHub: gh auth login
+  6. Add your laptop's public key to authorizedKeys in settings.nix, then: rebuild
   7. Open nvim once to install plugins, then run :checkhealth
 EOF
