@@ -36,6 +36,9 @@
       # Terminal + multiplexer (also puts the `rex` CLI on your PATH)
       "rex-app"
 
+      # Google's coding agent (`agy`). Reads AGENTS.md like other agents.
+      "antigravity-cli"
+
       # Docker engine and Linux VMs
       "orbstack"
 
