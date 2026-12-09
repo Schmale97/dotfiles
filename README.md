@@ -32,6 +32,21 @@ Neovim + Rex.
 | Change a runtime version | edit `programs.mise.globalConfig` in `modules/home/dev.nix` |
 | Find a package or option | [search.nixos.org](https://search.nixos.org/packages), [nix-darwin options](https://nix-darwin.github.io/nix-darwin/manual/), [home-manager options](https://home-manager-options.extranix.com/) |
 
+### Where does a new tool go?
+
+| It's... | Put it in | Why |
+|---|---|---|
+| A language with an official version manager (Rust, Swift/Xcode, Go) | That manager: `rustup` + `rust-toolchain.toml`, `xcodes` + `.xcode-version`, `go.mod` | The official tool already pins versions; wrapping it adds conflicts |
+| Another language runtime (Node, Java, Python...) or a global npm CLI | mise, in `modules/home/dev.nix` | No official manager, so mise replaces the nvm/pyenv/sdkman patchwork |
+| A GUI app | `casks` in `modules/darwin/homebrew.nix` | Homebrew has far more Mac apps than Nix |
+| An iOS command-line tool | `brews` in `modules/darwin/homebrew.nix` | Homebrew tracks Apple's toolchain better |
+| Any other CLI tool | `home.packages`, or a `programs.<name>` module | Pinned by `flake.lock`, rolls back cleanly |
+| A macOS setting | `modules/darwin/macos-defaults.nix` | No more `defaults write` scripts |
+| Config you tweak often (Neovim, Rex) | `config/`, symlinked | Edit without rebuilding |
+| Something macOS won't let you script | The manual checklist below | Sign-ins and permissions need a human |
+
+AI agents get the same rules, plus how to check changes, in [AGENTS.md](./AGENTS.md).
+
 Nix only sees files that git tracks, so `git add` any **new** file before running `rebuild`.
 
 Commit `flake.lock` and `config/nvim/lazy-lock.json`: together they pin every version.
@@ -48,6 +63,7 @@ config/nvim/init.lua         Neovim (lazy.nvim): LSP, completion, tree-sitter, x
 config/rex/init.lua          Rex key bindings
 config/starship.toml         prompt, including the Firebase project module
 scripts/xcode.sh             installs and selects the Xcode in .xcode-version
+AGENTS.md, CLAUDE.md         rules and checks for AI coding agents
 ```
 
 `config/nvim` and `config/rex/init.lua` are symlinked straight to this repo, so edits apply

@@ -1,0 +1,69 @@
+# AGENTS.md
+
+Guidance for AI coding agents working in this repo. Humans: see README.md.
+
+## What this repo is
+
+The declarative setup for an Apple Silicon Mac mini (aarch64-darwin) used for iOS development
+with Neovim + Rex. nix-darwin configures the system, home-manager configures the user, and
+nix-darwin drives Homebrew for GUI apps. `settings.nix` holds the per-machine values; nothing
+else should hard-code the user name, hostname or paths.
+
+## Where things go
+
+Decide in this order and use the first match:
+
+1. **The language or platform has an official version manager** → use it, don't wrap it.
+   - Rust → `rustup` (from Nix) + the project's `rust-toolchain.toml`. Do not add `rust` to mise.
+   - Xcode / Swift → `xcodes` + `.xcode-version` (see `scripts/xcode.sh`). Never install Xcode
+     through `masApps`.
+   - Go → the `go` / `toolchain` lines in `go.mod`.
+2. **A language runtime without an official manager** (Node, pnpm, Java, Gradle, Python...)
+   → mise, in `programs.mise.globalConfig` in `modules/home/dev.nix`. Global npm CLIs use the
+   `npm:<package>` backend there. Never `npm install -g`.
+3. **A GUI app** → `homebrew.casks` in `modules/darwin/homebrew.nix`. Check the cask name exists.
+4. **iOS/Swift command-line tools** (swiftlint, swiftformat, xcbeautify, xcodegen, fastlane,
+   xcode-build-server) → `homebrew.brews`. Homebrew tracks Apple's toolchain more reliably
+   than nixpkgs for these.
+5. **Mac App Store-only apps** → `homebrew.masApps` (`"Name" = id;`).
+6. **Any other CLI tool** → `home.packages` in the most relevant `modules/home/*.nix`.
+   Prefer a home-manager `programs.<name>` module when one exists (it also writes the config).
+7. **macOS settings** → `modules/darwin/macos-defaults.nix`, via `system.defaults` options;
+   use `CustomUserPreferences` only when no option exists. Never add `defaults write` scripts.
+8. **App config files**
+   - Config Nix can generate → the home-manager module's settings.
+   - Config edited often by hand (Neovim, Rex) → a file under `config/`, linked with
+     `config.lib.file.mkOutOfStoreSymlink "${settings.dotfiles}/config/..."` so it stays
+     editable without a rebuild.
+9. **Can't be automated** (sign-ins, privacy permissions, FileVault, device pairing)
+   → the manual checklist in README.md. Don't try to script around macOS's security prompts.
+
+## Checking a change
+
+You may be running on Linux or on the Mac itself.
+
+- Always: `git add -A` first. Flakes ignore untracked files.
+- Evaluate (works on any OS):
+  `nix eval --raw .#darwinConfigurations.mac-mini.config.system.build.toplevel.drvPath`
+- Inspect generated output, e.g.
+  `nix eval --raw .#darwinConfigurations.mac-mini.config.homebrew.brewfile`
+- Check for warnings (both should print `[]`):
+  `nix eval --json .#darwinConfigurations.mac-mini.config.warnings` and
+  `.#darwinConfigurations.mac-mini.config.home-manager.users.<user>.warnings`
+- On the Mac only: `darwin-rebuild build --flake .#mac-mini` builds without applying.
+- Shell scripts: `shellcheck bootstrap.sh scripts/*.sh`.
+- Format Nix with `nixfmt`; Lua with `stylua`.
+
+## Rules
+
+- Don't run `darwin-rebuild switch`, `rebuild`, `brew` installs or `scripts/xcode.sh` unless the
+  user asks: they change the live machine.
+- Don't edit `system.stateVersion` or `home.stateVersion`.
+- Don't run `nix flake update` unless asked; `flake.lock` pins every version deliberately.
+- Never commit secrets, tokens, SSH keys or signing certificates. Machine-specific
+  non-secret values belong in `settings.nix`.
+- Use current option names (e.g. `programs.git.settings`, `programs.zsh.initContent`), not
+  deprecated aliases; a warning in the eval output means something needs renaming.
+- `bootstrap.sh` and `scripts/xcode.sh` must stay safe to run more than once.
+- Keep comments short and explain *why* a choice was made, matching the existing files.
+- When adding or moving something, update README.md if it changes how the user works.
