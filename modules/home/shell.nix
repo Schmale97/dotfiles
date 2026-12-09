@@ -1,6 +1,6 @@
 # zsh, prompt and everyday CLI tools. Replaces symlinks/zshrc, symlinks/zshenv,
 # antidote and the bat/starship symlinks from the old dotbot setup.
-{ settings, ... }:
+{ pkgs, settings, ... }:
 let
   pm = "${settings.dotfiles}/scripts/node_package_managers.zsh";
 in
@@ -51,6 +51,13 @@ in
   };
 
   home.sessionPath = [ "$HOME/.cargo/bin" ];
+
+  home.packages = with pkgs; [
+    ripgrep
+    fd
+    jq
+    httpie
+  ];
 
   # Kept as a TOML file so it stays easy to edit; includes the Firebase module.
   programs.starship = {

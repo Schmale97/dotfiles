@@ -3,7 +3,28 @@
 My Mac setup as code: [nix-darwin](https://github.com/nix-darwin/nix-darwin) for the system,
 [home-manager](https://github.com/nix-community/home-manager) for my user, and Homebrew (driven by
 nix-darwin) for GUI apps. Built for an Apple Silicon Mac mini used for iOS development with
-Neovim + Rex.
+Neovim + Rex, plus a MacBook I work from.
+
+## My machines
+
+Each Mac is an entry in `hosts` in `settings.nix` with a role:
+
+| | Server (`mac-mini`) | Client (`macbook`, placeholder name) |
+|---|---|---|
+| Shell, git, Neovim, Rex, Tailscale, apps | ✓ | ✓ |
+| Xcode, iOS tools, mise runtimes, Rust, OrbStack | ✓ | |
+| SSH server, never sleeps | ✓ | |
+| `ssh mac-mini` set up | | ✓ |
+
+The development happens on the server; the laptop connects to it:
+
+- **Terminal work**: Rex on the laptop attaches to sessions on the mini (or `ssh mac-mini`), so
+  Neovim, builds and agents keep running when the laptop closes.
+- **Simulator, Xcode's UI, Instruments**: these can't be shown over SSH. Use Screen Sharing
+  (Finder → Go → Connect to Server → `vnc://mac-mini`), which works over Tailscale.
+- **Physical iPhones**: plug them into the mini, or use wireless debugging on the same network.
+
+To add another Mac, add an entry to `hosts` and run the bootstrap with its name.
 
 ## Setting up a new Mac
 
@@ -11,12 +32,14 @@ Neovim + Rex.
 2. Run:
 
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/Schmale97/dotfiles/master/bootstrap.sh | bash
+   curl -fsSL https://raw.githubusercontent.com/Schmale97/dotfiles/master/bootstrap.sh | bash -s -- mac-mini
    ```
 
-   The first run clones the repo to `~/.dotfiles`. If your macOS user name isn't `callum`, it
-   stops and asks you to edit `settings.nix`; do that and run `~/.dotfiles/bootstrap.sh` again.
-   It then installs Xcode's command line tools, Homebrew and Nix, and applies the config.
+   Use the name of the host you're setting up (`mac-mini` or `macbook`). The first run clones the
+   repo to `~/.dotfiles`. If the user name in `settings.nix` doesn't match, it stops and asks you
+   to edit it; do that and run `~/.dotfiles/bootstrap.sh <host>` again. It then installs Xcode's
+   command line tools, Homebrew and Nix, applies the config, renames the Mac to match, and sets
+   up an SSH key for GitHub.
 
 3. Work through the manual checklist below.
 
@@ -24,11 +47,11 @@ Neovim + Rex.
 
 | Task | Command |
 |---|---|
-| Apply changes after editing | `rebuild` |
+| Apply changes after editing (on each Mac) | `rebuild` |
 | Update everything (nixpkgs, home-manager, nix-darwin) | `nix flake update --flake ~/.dotfiles && rebuild` |
 | Roll back to the previous generation | `sudo darwin-rebuild --rollback` |
 | Add a GUI app | add it to `casks` in `modules/darwin/homebrew.nix`, then `rebuild` |
-| Add a CLI tool | add it to `home.packages` in `modules/home/dev.nix`, then `rebuild` |
+| Add a CLI tool | `home.packages` in `modules/home/shell.nix` (every Mac) or `dev.nix` (server only), then `rebuild` |
 | Change a runtime version | edit `programs.mise.globalConfig` in `modules/home/dev.nix` |
 | Find a package or option | [search.nixos.org](https://search.nixos.org/packages), [nix-darwin options](https://nix-darwin.github.io/nix-darwin/manual/), [home-manager options](https://home-manager-options.extranix.com/) |
 
@@ -39,7 +62,7 @@ Neovim + Rex.
 | A language with an official version manager (Rust, Swift/Xcode, Go) | That manager: `rustup` + `rust-toolchain.toml`, `xcodes` + `.xcode-version`, `go.mod` | The official tool already pins versions; wrapping it adds conflicts |
 | Another language runtime (Node, Java, Python...) or a global npm CLI | mise, in `modules/home/dev.nix` | No official manager, so mise replaces the nvm/pyenv/sdkman patchwork |
 | A GUI app | `casks` in `modules/darwin/homebrew.nix` | Homebrew has far more Mac apps than Nix |
-| An iOS command-line tool | `brews` in `modules/darwin/homebrew.nix` | Homebrew tracks Apple's toolchain better |
+| An iOS command-line tool | `brews` in `modules/darwin/ios.nix` (server only) | Homebrew tracks Apple's toolchain better |
 | Any other CLI tool | `home.packages`, or a `programs.<name>` module | Pinned by `flake.lock`, rolls back cleanly |
 | A macOS setting | `modules/darwin/macos-defaults.nix` | No more `defaults write` scripts |
 | Config you tweak often (Neovim, Rex) | `config/`, symlinked | Edit without rebuilding |
@@ -55,10 +78,12 @@ Commit `flake.lock` and `config/nvim/lazy-lock.json`: together they pin every ve
 
 ```
 flake.nix                    entry point; pins nixpkgs, nix-darwin, home-manager
-settings.nix                 user, hostname, email, optional work git identity
+settings.nix                 name, email, SSH keys, and the hosts with their roles
 bootstrap.sh                 fresh-Mac setup
-modules/darwin/              system: macOS defaults, Homebrew apps, SSH, power, Touch ID sudo
-modules/home/                user: zsh, starship, git, mise runtimes, Neovim, Rex
+modules/darwin/              system: macOS defaults, Homebrew apps, Touch ID sudo
+  ios.nix, remote-access.nix   server only: iOS tools, SSH server, power settings
+modules/home/                user: zsh, starship, git, SSH, Neovim, Rex
+  dev.nix                      server only: mise runtimes, Rust, Terraform
 config/nvim/init.lua         Neovim (lazy.nvim): LSP, completion, tree-sitter, xcodebuild.nvim
 config/rex/init.lua          Rex key bindings
 config/starship.toml         prompt, including the Firebase project module
@@ -71,19 +96,21 @@ without a rebuild. Restart Neovim, or run `rex config check && rex config reload
 
 ## Manual checklist
 
-These can't be fully automated on macOS:
+These can't be fully automated on macOS. Server-only items are marked (server).
 
 - [ ] **App Store**: sign in, then `rebuild` (needed for anything in `masApps`).
-- [ ] **Xcode**: run `scripts/xcode.sh`. It asks for your Apple ID the first time. Once you know
+- [ ] **Xcode** (server): run `scripts/xcode.sh`. It asks for your Apple ID the first time. Once you know
       which version you want, replace `latest` in `.xcode-version` with it (e.g. `27.1`).
-- [ ] **Xcode accounts**: Xcode → Settings → Accounts → add your Apple ID. For signing
+- [ ] **Xcode accounts** (server): Xcode → Settings → Accounts → add your Apple ID. For signing
       certificates, use `fastlane match` if you have a match repo, otherwise let Xcode manage them.
-- [ ] **Devices**: plug in each iPhone/iPad, trust the Mac, and turn on Developer Mode.
-- [ ] **Tailscale**: open it and sign in. Then pair Rex's iOS app by scanning its QR code.
+- [ ] **Devices** (server): plug in each iPhone/iPad, trust the Mac, and turn on Developer Mode.
+- [ ] **Tailscale**: open it and sign in with the same account on every Mac. Pair Rex's iOS
+      app by scanning its QR code.
+- [ ] **Screen Sharing** (server): System Settings → General → Sharing → Screen Sharing.
 - [ ] **Permissions**: grant what Rex, OrbStack and others ask for (Accessibility, Full Disk
       Access...). macOS won't let these be scripted.
-- [ ] **SSH from your laptop**: add the laptop's public key to `authorizedKeys` in
-      `settings.nix` and `rebuild` (see [Remote access](#remote-access)).
+- [ ] **SSH from the laptop**: the bootstrap prints the laptop's public key at the end. Add it
+      to `authorizedKeys` in `settings.nix`, push, then `git pull && rebuild` on the mini.
 - [ ] **FileVault**: System Settings → Privacy & Security → FileVault.
 - [ ] **Neovim**: open `nvim` once so lazy.nvim installs plugins, then run `:checkhealth` and
       `:checkhealth xcodebuild`. In each Xcode project, run `:XcodebuildSetup` once.
@@ -98,13 +125,14 @@ every machine gets its own, so you can revoke one without touching the others.
 `settings.nix` has a key, password logins are switched off, and only holders of a listed key
 can get in. Until then, passwords still work, so add your laptop's key early.
 
-On the laptop:
+Once the laptop is bootstrapped (as a client) and its key is in `authorizedKeys`:
 
 ```bash
-ssh-keygen -t ed25519            # if it has no key yet
-cat ~/.ssh/id_ed25519.pub        # paste into authorizedKeys, then rebuild on the mini
-ssh callum@mac-mini              # over Tailscale (MagicDNS name) or the local network
+ssh mac-mini    # user and key come from the generated ~/.ssh/config
 ```
+
+The name resolves over Tailscale (MagicDNS), so it works at home and away. If you set up a
+laptop by hand instead, `cat ~/.ssh/id_ed25519.pub` gives you the key to add.
 
 Check the settings sshd actually uses with `sudo sshd -T | grep -iE 'passwordauth|kbdinteractive|permitroot'`.
 

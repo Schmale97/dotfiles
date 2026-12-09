@@ -1,6 +1,7 @@
 # GUI apps and a few macOS-specific tools come from Homebrew. nix-darwin
 # generates the Brewfile and runs `brew bundle` on every switch. Command-line
 # tools that Nix packages well live in modules/home instead.
+# This file is for every Mac; server-only additions live in ios.nix.
 { ... }:
 {
   homebrew = {
@@ -15,34 +16,15 @@
       cleanup = "uninstall";
     };
 
-    taps = [ "xcodesorg/made" ];
-
-    brews = [
-      # Installs and switches between Xcode versions (see scripts/xcode.sh)
-      "xcodesorg/made/xcodes"
-
-      # iOS tooling. These come from Homebrew because its bottles track the
-      # Swift toolchain more reliably than nixpkgs does.
-      "swiftlint"
-      "swiftformat"
-      "xcbeautify"
-      "xcodegen"
-      "fastlane"
-      # Lets sourcekit-lsp (Swift in Neovim) understand .xcodeproj projects
-      "xcode-build-server"
-    ];
-
     casks = [
-      # Terminal + multiplexer (also puts the `rex` CLI on your PATH)
+      # Terminal + multiplexer (also puts the `rex` CLI on your PATH). On a
+      # client it attaches to sessions running on the server.
       "rex-app"
 
       # Google's coding agent (`agy`). Reads AGENTS.md like other agents.
       "antigravity-cli"
 
-      # Docker engine and Linux VMs
-      "orbstack"
-
-      # Remote access to the Mac mini (pairs with Rex's iOS app)
+      # Private network between your devices; how the laptop reaches the mini
       "tailscale-app"
 
       # Carried over from the old Brewfile

@@ -49,10 +49,6 @@
         DSDontWriteNetworkStores = true;
         DSDontWriteUSBStores = true;
       };
-      "com.apple.dt.Xcode" = {
-        ShowBuildOperationDuration = true;
-        IDEIndexerActivityShowNumericProgress = true;
-      };
     };
   };
 

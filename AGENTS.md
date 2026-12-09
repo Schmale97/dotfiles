@@ -9,6 +9,12 @@ with Neovim + Rex. nix-darwin configures the system, home-manager configures the
 nix-darwin drives Homebrew for GUI apps. `settings.nix` holds the per-machine values; nothing
 else should hard-code the user name, hostname or paths.
 
+Each Mac in `settings.hosts` has a role. The `server` (the Mac mini) does the development and
+gets the iOS tooling, runtimes and SSH server; a `client` (the laptop) gets the shared shell,
+editor and apps and SSHes into the server. Modules that only make sense on the server are
+imported under `settings.role == "server"` (`modules/darwin/ios.nix`, `remote-access.nix`,
+`modules/home/dev.nix`). Put anything new in the shared files only if a client needs it too.
+
 ## Where things go
 
 Decide in this order and use the first match:
@@ -19,11 +25,11 @@ Decide in this order and use the first match:
      through `masApps`.
    - Go → the `go` / `toolchain` lines in `go.mod`.
 2. **A language runtime without an official manager** (Node, pnpm, Java, Gradle, Python...)
-   → mise, in `programs.mise.globalConfig` in `modules/home/dev.nix`. Global npm CLIs use the
+   → mise, in `programs.mise.globalConfig` in `modules/home/dev.nix` (server only). Global npm CLIs use the
    `npm:<package>` backend there. Never `npm install -g`.
 3. **A GUI app** → `homebrew.casks` in `modules/darwin/homebrew.nix`. Check the cask name exists.
 4. **iOS/Swift command-line tools** (swiftlint, swiftformat, xcbeautify, xcodegen, fastlane,
-   xcode-build-server) → `homebrew.brews`. Homebrew tracks Apple's toolchain more reliably
+   xcode-build-server) → `homebrew.brews` in `modules/darwin/ios.nix` (server only). Homebrew tracks Apple's toolchain more reliably
    than nixpkgs for these.
 5. **Mac App Store-only apps** → `homebrew.masApps` (`"Name" = id;`).
 6. **Any other CLI tool** → `home.packages` in the most relevant `modules/home/*.nix`.
@@ -43,14 +49,14 @@ Decide in this order and use the first match:
 You may be running on Linux or on the Mac itself.
 
 - Always: `git add -A` first. Flakes ignore untracked files.
-- Evaluate (works on any OS):
-  `nix eval --raw .#darwinConfigurations.mac-mini.config.system.build.toplevel.drvPath`
+- Evaluate **every host** (works on any OS), e.g. for `mac-mini` and `macbook`:
+  `nix eval --raw .#darwinConfigurations.<host>.config.system.build.toplevel.drvPath`
 - Inspect generated output, e.g.
-  `nix eval --raw .#darwinConfigurations.mac-mini.config.homebrew.brewfile`
+  `nix eval --raw .#darwinConfigurations.<host>.config.homebrew.brewfile`
 - Check for warnings (both should print `[]`):
-  `nix eval --json .#darwinConfigurations.mac-mini.config.warnings` and
-  `.#darwinConfigurations.mac-mini.config.home-manager.users.<user>.warnings`
-- On the Mac only: `darwin-rebuild build --flake .#mac-mini` builds without applying.
+  `nix eval --json .#darwinConfigurations.<host>.config.warnings` and
+  `.#darwinConfigurations.<host>.config.home-manager.users.<user>.warnings`
+- On the Mac only: `darwin-rebuild build --flake .#<host>` builds without applying.
 - Shell scripts: `shellcheck bootstrap.sh scripts/*.sh`.
 - Format Nix with `nixfmt`; Lua with `stylua`.
 

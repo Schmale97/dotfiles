@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Sets up a fresh Mac from this repo. Safe to run again.
 #
-#   curl -fsSL https://raw.githubusercontent.com/Schmale97/dotfiles/master/bootstrap.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Schmale97/dotfiles/master/bootstrap.sh | bash -s -- <host>
 #
+# <host> is a name from `hosts` in settings.nix (e.g. mac-mini). After the first
+# run the Mac is renamed to match, so later runs can leave it out.
 set -euo pipefail
 
 REPO_URL="https://github.com/Schmale97/dotfiles.git"
@@ -28,15 +30,25 @@ if [[ ! -d "$DOTFILES/.git" ]]; then
 fi
 cd "$DOTFILES"
 
-# Read the values the flake will use, and make sure they match this Mac.
-setting() { sed -nE "s/^ *$1 = \"([^\"]*)\";.*/\1/p" settings.nix | head -1; }
-USER_IN_SETTINGS="$(setting user)"
-HOST="$(setting hostname)"
-DOTFILES_IN_SETTINGS="$(setting dotfiles)"
-[[ "$USER_IN_SETTINGS" == "$(whoami)" ]] ||
-  die "settings.nix has user = \"$USER_IN_SETTINGS\" but you are \"$(whoami)\". Edit $DOTFILES/settings.nix and run this again."
-[[ "$DOTFILES_IN_SETTINGS" == "$DOTFILES" ]] ||
-  die "settings.nix has dotfiles = \"$DOTFILES_IN_SETTINGS\" but the repo is at $DOTFILES. Edit settings.nix and run this again."
+# Which entry in settings.nix this Mac is, and check it matches.
+HOST="${1:-$(scutil --get LocalHostName)}"
+host_field() {
+  awk -v h="$HOST" -v k="$1" '
+    $1 == h && $2 == "=" && $3 == "{" { inside = 1; next }
+    inside && $1 == "};" { exit }
+    inside && $1 == k { gsub(/[";]/, "", $3); print $3; exit }
+  ' settings.nix
+}
+ROLE="$(host_field role)"
+if [[ -z "$ROLE" ]]; then
+  hosts="$(awk '$2 == "=" && $3 == "{" && $1 != "hosts" { printf "%s ", $1 }' settings.nix)"
+  die "No host \"$HOST\" in settings.nix (found: $hosts). Run with a name, e.g. bash -s -- mac-mini, or add this Mac to settings.nix."
+fi
+[[ "$(host_field user)" == "$(whoami)" ]] ||
+  die "settings.nix has user = \"$(host_field user)\" for $HOST but you are \"$(whoami)\". Edit $DOTFILES/settings.nix and run this again."
+[[ "$DOTFILES" == "$HOME/.dotfiles" ]] ||
+  die "The config expects this repo at ~/.dotfiles, not $DOTFILES."
+step "Setting up $HOST as a $ROLE"
 
 # 3. Homebrew (nix-darwin drives it, but doesn't install it) ----------------------------
 if [[ ! -x /opt/homebrew/bin/brew ]]; then
@@ -73,12 +85,14 @@ fi
 PATH="/etc/profiles/per-user/$(whoami)/bin:/run/current-system/sw/bin:$PATH"
 export PATH
 
-step "Installing language runtimes with mise"
-mise install --yes
+if [[ "$ROLE" == "server" ]]; then
+  step "Installing language runtimes with mise"
+  mise install --yes
 
-if ! rustup toolchain list 2>/dev/null | grep -q stable; then
-  step "Installing the stable Rust toolchain"
-  rustup default stable
+  if ! rustup toolchain list 2>/dev/null | grep -q stable; then
+    step "Installing the stable Rust toolchain"
+    rustup default stable
+  fi
 fi
 
 # 7. SSH key for GitHub --------------------------------------------------------------------
@@ -100,16 +114,25 @@ fi
 git -C "$DOTFILES" remote set-url origin "git@github.com:Schmale97/dotfiles.git"
 
 step "Done"
-cat <<EOF
-
-Open a new terminal (Rex is in /Applications) to pick up the new shell.
-
-Still to do by hand (see README.md for details):
+echo
+echo "Open a new terminal (Rex is in /Applications) to pick up the new shell."
+echo "Still to do by hand (see README.md for details):"
+if [[ "$ROLE" == "server" ]]; then
+  cat <<EOF
   1. Sign in to the App Store, then run: rebuild
   2. Install Xcode:            $DOTFILES/scripts/xcode.sh
   3. Xcode > Settings > Accounts: add your Apple ID
   4. Open Tailscale and sign in
-  5. Grant any permissions apps ask for (Rex, OrbStack...)
-  6. Add your laptop's public key to authorizedKeys in settings.nix, then: rebuild
+  5. System Settings > General > Sharing: turn on Screen Sharing
+  6. Grant any permissions apps ask for (Rex, OrbStack...)
   7. Open nvim once to install plugins, then run :checkhealth
 EOF
+else
+  cat <<EOF
+  1. Open Tailscale and sign in (same account as the server)
+  2. Add this Mac's key to authorizedKeys in settings.nix, commit and push,
+     then on the server: git pull && rebuild
+       $(cat "$HOME/.ssh/id_ed25519.pub")
+  3. Test it: ssh <server name from settings.nix>
+EOF
+fi

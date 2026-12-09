@@ -18,31 +18,51 @@
   outputs =
     {
       self,
+      nixpkgs,
       nix-darwin,
       home-manager,
       ...
     }:
     let
-      settings = import ./settings.nix;
+      shared = import ./settings.nix;
+
+      # What every module sees as `settings`: the shared values plus this
+      # host's user, role, hostname and repo path. `hosts` stays available so
+      # a client can find the server.
+      settingsFor =
+        hostname: host:
+        shared
+        // host
+        // {
+          inherit hostname;
+          dotfiles = "/Users/${host.user}/.dotfiles";
+        };
+
+      mkHost =
+        hostname: host:
+        let
+          settings = settingsFor hostname host;
+        in
+        nix-darwin.lib.darwinSystem {
+          specialArgs = { inherit self settings; };
+          modules = [
+            ./modules/darwin
+            home-manager.darwinModules.home-manager
+            {
+              home-manager = {
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                # If a file home-manager wants to manage already exists, move it
+                # aside as <file>.before-nix instead of failing.
+                backupFileExtension = "before-nix";
+                extraSpecialArgs = { inherit settings; };
+                users.${settings.user} = import ./modules/home;
+              };
+            }
+          ];
+        };
     in
     {
-      darwinConfigurations.${settings.hostname} = nix-darwin.lib.darwinSystem {
-        specialArgs = { inherit self settings; };
-        modules = [
-          ./modules/darwin
-          home-manager.darwinModules.home-manager
-          {
-            home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              # If a file home-manager wants to manage already exists, move it
-              # aside as <file>.before-nix instead of failing.
-              backupFileExtension = "before-nix";
-              extraSpecialArgs = { inherit settings; };
-              users.${settings.user} = import ./modules/home;
-            };
-          }
-        ];
-      };
+      darwinConfigurations = nixpkgs.lib.mapAttrs mkHost shared.hosts;
     };
 }

@@ -1,14 +1,14 @@
 # Your user account (home-manager): shell, dotfiles, CLI tools.
-{ settings, ... }:
+{ lib, settings, ... }:
 {
   imports = [
     ./shell.nix
     ./git.nix
     ./ssh.nix
-    ./dev.nix
     ./neovim.nix
     ./rex.nix
-  ];
+  ]
+  ++ lib.optionals (settings.role == "server") [ ./dev.nix ];
 
   home.username = settings.user;
   home.homeDirectory = "/Users/${settings.user}";

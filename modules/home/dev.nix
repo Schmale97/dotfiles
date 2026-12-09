@@ -1,4 +1,4 @@
-# Language runtimes and general dev tools.
+# Server only: language runtimes and build tools.
 { pkgs, ... }:
 {
   # mise replaces nvm, openjdk/openjdk@11 and global npm installs. Pin versions
@@ -20,10 +20,6 @@
   home.packages = with pkgs; [
     rustup # run `rustup default stable` once
     terraform
-    httpie
-    jq
-    ripgrep
-    fd
     aria2 # makes xcodes download Xcode much faster
   ];
 }

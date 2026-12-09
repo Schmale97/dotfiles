@@ -1,5 +1,6 @@
 # System-level configuration (nix-darwin).
 {
+  lib,
   pkgs,
   self,
   settings,
@@ -9,6 +10,9 @@
   imports = [
     ./homebrew.nix
     ./macos-defaults.nix
+  ]
+  ++ lib.optionals (settings.role == "server") [
+    ./ios.nix
     ./remote-access.nix
   ];
 
