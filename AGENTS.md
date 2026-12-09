@@ -44,7 +44,9 @@ Decide in this order and use the first match:
 9. **Personal preferences for AI agents** (writing style, commit style, safety rules)
    → `config/agents/global.md`, which becomes `~/.claude/CLAUDE.md` and `~/.gemini/GEMINI.md`.
    Rules specific to this repo stay in this file.
-10. **Can't be automated** (sign-ins, privacy permissions, FileVault, device pairing)
+10. **Notes** → Obsidian vault in `~/Notes`, a separate private repo synced by
+   `modules/home/notes.nix`. Never put notes content in this repo.
+11. **Can't be automated** (sign-ins, privacy permissions, FileVault, device pairing)
    → the manual checklist in README.md. Don't try to script around macOS's security prompts.
 
 ## Checking a change

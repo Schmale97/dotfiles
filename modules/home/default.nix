@@ -9,6 +9,7 @@
     ./rex.nix
     ./aerospace.nix
     ./agents.nix
+    ./notes.nix
   ]
   ++ lib.optionals (settings.role == "server") [ ./dev.nix ];
 

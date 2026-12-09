@@ -29,6 +29,10 @@
       # Private network between your devices; how the laptop reaches the mini
       "tailscale-app"
 
+      # Notes app. The vault syncs through git, not paid Obsidian Sync: see
+      # modules/home/notes.nix.
+      "obsidian"
+
       # Carried over from the old Brewfile
       "google-chrome"
       "nordpass"

@@ -113,6 +113,10 @@ fi
 # Point this repo at SSH now that a key exists, so pushes don't need a token.
 git -C "$DOTFILES" remote set-url origin "git@github.com:Schmale97/dotfiles.git"
 
+# 8. Notes vault (needs the GitHub sign-in above) ----------------------------------------------
+step "Setting up notes"
+notes-init
+
 step "Done"
 echo
 echo "Open a new terminal (Rex is in /Applications) to pick up the new shell."

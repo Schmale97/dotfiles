@@ -13,6 +13,7 @@ Each Mac is an entry in `hosts` in `settings.nix` with a role:
 |---|---|---|
 | Shell, git, Neovim, Rex, Tailscale, apps | ✓ | ✓ |
 | AeroSpace, firewall, Claude Code + Antigravity with global rules | ✓ | ✓ |
+| Obsidian notes in `~/Notes`, synced through git | ✓ | ✓ |
 | Xcode, iOS tools, mise runtimes, Rust, OrbStack | ✓ | |
 | SSH server, never sleeps | ✓ | |
 | `ssh mac-mini` set up | | ✓ |
@@ -55,6 +56,7 @@ To add another Mac, add an entry to `hosts` and run the bootstrap with its name.
 | Add a CLI tool | `home.packages` in `modules/home/shell.nix` (every Mac) or `dev.nix` (server only), then `rebuild` |
 | Change a runtime version | edit `programs.mise.globalConfig` in `modules/home/dev.nix` |
 | Change your rules for AI agents | edit `config/agents/global.md`, then `rebuild` |
+| Sync notes now (otherwise every 5 minutes) | `notes-sync` |
 | Change window manager keys | edit `config/aerospace/aerospace.toml` (reloads by itself) |
 | Find a package or option | [search.nixos.org](https://search.nixos.org/packages), [nix-darwin options](https://nix-darwin.github.io/nix-darwin/manual/), [home-manager options](https://home-manager-options.extranix.com/) |
 
@@ -92,6 +94,7 @@ config/nvim/init.lua         Neovim (lazy.nvim): LSP, completion, tree-sitter, x
 config/rex/init.lua          Rex key bindings
 config/aerospace/            AeroSpace window manager (keys listed at the top)
 config/agents/global.md      your rules for every AI agent, in every project
+  modules/home/notes.nix     Obsidian vault sync (notes-init, notes-sync, background job)
 config/starship.toml         prompt, including the Firebase project module
 scripts/xcode.sh             installs and selects the Xcode in .xcode-version
 AGENTS.md, CLAUDE.md         rules and checks for AI coding agents
@@ -125,6 +128,25 @@ These can't be fully automated on macOS. Server-only items are marked (server).
 - [ ] **FileVault**: System Settings → Privacy & Security → FileVault.
 - [ ] **Neovim**: open `nvim` once so lazy.nvim installs plugins, then run `:checkhealth` and
       `:checkhealth xcodebuild`. In each Xcode project, run `:XcodebuildSetup` once.
+
+## Notes
+
+Obsidian notes live in `~/Notes`, a clone of the private `Schmale97/notes` repo, instead of
+paying for Obsidian Sync. The bootstrap runs `notes-init`, which clones the repo (or creates it
+on GitHub the first time). Then open the folder in Obsidian with **Open folder as vault**.
+
+A background job on every Mac runs `notes-sync` every 5 minutes: it commits local changes,
+pulls the other Macs' changes and pushes. If two Macs edit the same note between syncs, both
+sets of lines are kept (git's union merge, set in the vault's `.gitattributes`), so you may need
+to tidy the note up, but nothing is lost. If a sync can't finish, you get a macOS notification
+and the job waits until you run `notes-sync` in a terminal and sort it out. Logs:
+`~/Library/Logs/notes-sync.log`.
+
+In Neovim (including over SSH on the mini): `<space>nt` today's note, `<space>nn` new note,
+`<space>nf` find a note, `<space>ns` search, `<space>nb` backlinks.
+
+Obsidian's own settings and plugins live in the vault's `.obsidian` folder, so they sync too.
+This doesn't cover the iPhone: Obsidian on iOS can't use this git sync.
 
 ## Remote access
 

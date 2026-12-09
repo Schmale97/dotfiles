@@ -153,6 +153,31 @@ require("lazy").setup({
     },
   },
 
+  -- Obsidian notes in ~/Notes (NOTES_DIR is set by modules/home/notes.nix).
+  -- Only loads once the vault exists; run `notes-init` to create it.
+  {
+    "obsidian-nvim/obsidian.nvim",
+    version = "*",
+    cond = function()
+      return vim.env.NOTES_DIR ~= nil and vim.fn.isdirectory(vim.env.NOTES_DIR) == 1
+    end,
+    cmd = "Obsidian",
+    ft = "markdown",
+    keys = {
+      { "<leader>nt", "<cmd>Obsidian today<cr>", desc = "Today's note" },
+      { "<leader>nn", "<cmd>Obsidian new<cr>", desc = "New note" },
+      { "<leader>nf", "<cmd>Obsidian quick_switch<cr>", desc = "Find note" },
+      { "<leader>ns", "<cmd>Obsidian search<cr>", desc = "Search notes" },
+      { "<leader>nb", "<cmd>Obsidian backlinks<cr>", desc = "Backlinks" },
+    },
+    opts = {
+      legacy_commands = false,
+      workspaces = { { name = "notes", path = vim.env.NOTES_DIR or "~/Notes" } },
+      daily_notes = { folder = "Daily" },
+      picker = { name = "fzf-lua" },
+    },
+  },
+
   -- iOS: build, run, test and debug on simulators/devices from Neovim.
   -- Run :checkhealth xcodebuild after the first install.
   {

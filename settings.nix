@@ -16,6 +16,13 @@
     # "ssh-ed25519 AAAA... callum@laptop"
   ];
 
+  # Obsidian notes: a private GitHub repo cloned to ~/<dir> on every Mac and
+  # synced in the background. The bootstrap creates the repo if it's missing.
+  notes = {
+    repo = "Schmale97/notes";
+    dir = "Notes";
+  };
+
   # One entry per Mac. The name becomes the computer name and local hostname,
   # and is what you rebuild with (`darwin-rebuild switch --flake ~/.dotfiles#<name>`).
   #   user: the macOS short user name on that Mac (run `whoami` there)
