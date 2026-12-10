@@ -81,3 +81,6 @@ You may be running on Linux or on the Mac itself.
 - `bootstrap.sh` and `scripts/xcode.sh` must stay safe to run more than once.
 - Keep comments short and explain *why* a choice was made, matching the existing files.
 - When adding or moving something, update README.md if it changes how the user works.
+- Give every new Neovim key mapping a `desc`: that's what puts it in the generated cheat sheet
+  (`scripts/cheatsheet.py`). New commands or scripts the user runs by hand go in the
+  `commands` list in `modules/home/cheatsheet.nix`.

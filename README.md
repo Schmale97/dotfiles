@@ -180,6 +180,12 @@ and the job waits until you run `notes-sync` in a terminal and sort it out. Logs
 In Neovim (including over SSH on the mini): `<space>nt` today's note, `<space>nn` new note,
 `<space>nf` find a note, `<space>ns` search, `<space>nb` backlinks.
 
+**Cheat sheet**: every `rebuild` on the mini regenerates `Reference/Setup cheat sheet.md` in
+the vault from the configs themselves: commands, shell keys, aliases, Neovim mappings,
+AeroSpace and Rex bindings, and lazygit's main keys (`scripts/cheatsheet.py`,
+`modules/home/cheatsheet.nix`). Don't edit it (it's overwritten); keep your own notes
+elsewhere and link to `[[Setup cheat sheet]]`.
+
 Obsidian's own settings and plugins live in the vault's `.obsidian` folder, so they sync too.
 This doesn't cover the iPhone: Obsidian on iOS can't use this git sync.
 
