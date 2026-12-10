@@ -39,7 +39,11 @@
     initContent = lib.mkMerge [
       # fzf-tab: Tab opens a fuzzy-searchable menu. It has to load after
       # compinit (570) and before autosuggestions (700) wrap the widgets.
-      (lib.mkOrder 600 "source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh")
+      (lib.mkOrder 600 ''
+        source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh
+        # Use fzf's default options, which carry the Catppuccin colours
+        zstyle ':fzf-tab:*' use-fzf-default-opts yes
+      '')
       ''
         setopt histNoStore
         setopt incAppendHistoryTime

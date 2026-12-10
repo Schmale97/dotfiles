@@ -126,6 +126,13 @@ These can't be fully automated on macOS. Server-only items are marked (server).
 - [ ] **AeroSpace**: open it once and grant Accessibility access, then log out and back in
       (needed for the single-Space setting). Keys are listed at the top of its config.
 - [ ] **Agents**: run `claude` and `agy` once each to sign in.
+- [ ] **Theme** (Catppuccin Frappé, for the apps that can't be set from config):
+      - Rex: choose Catppuccin Frappé in Rex's theme settings.
+      - Obsidian: Settings → Appearance → Themes → Manage → install **Catppuccin**; then
+        install the **Style Settings** plugin and pick Frappé under Catppuccin. Both live in the
+        vault's `.obsidian` folder, so this syncs to your other Macs.
+      - Android Studio (server): Settings → Plugins → Marketplace → **Catppuccin Theme**, then
+        Settings → Appearance → Theme → Catppuccin Frappé.
 - [ ] **Shell history sync**: `atuin register` on the first Mac, `atuin login` on the others.
 - [ ] **Screen Sharing** (server): System Settings → General → Sharing → Screen Sharing.
 - [ ] **Permissions**: grant what Rex, OrbStack and others ask for (Accessibility, Full Disk
@@ -168,6 +175,16 @@ Flutter and Android Studio then show it as a device.
 
 **Shell**: Tab opens a fuzzy menu (fzf-tab, with carapace's completions), Ctrl+R searches
 history synced across your Macs (atuin), Ctrl+T finds files, and `git diff` uses delta.
+
+## Theme
+
+Everything uses **Catppuccin Frappé**, set in one place: `modules/home/theme.nix` (change
+`flavor` to latte, macchiato or mocha, or the `accent`, and rebuild). It covers the prompt,
+bat, delta, eza, fzf and the Tab menu, lazygit, atuin, zsh syntax highlighting, Neovim
+(`config/nvim/init.lua`, plus its plugins), Xcode, and macOS dark mode.
+
+Three apps keep their themes in their own settings, so set them once by hand (see the checklist):
+Rex, Obsidian and Android Studio.
 
 ## Notes
 

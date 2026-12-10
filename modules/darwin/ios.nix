@@ -31,5 +31,8 @@
   system.defaults.CustomUserPreferences."com.apple.dt.Xcode" = {
     ShowBuildOperationDuration = true;
     IDEIndexerActivityShowNumericProgress = true;
+    # Catppuccin Frappé (installed by modules/home/theme.nix), light and dark
+    XCFontAndColorCurrentTheme = "Catppuccin Frappé.xccolortheme";
+    XCFontAndColorCurrentDarkTheme = "Catppuccin Frappé.xccolortheme";
   };
 }

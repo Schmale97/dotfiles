@@ -47,9 +47,13 @@ Decide in this order and use the first match:
 9. **Personal preferences for AI agents** (writing style, commit style, safety rules)
    → `config/agents/global.md`, which becomes `~/.claude/CLAUDE.md` and `~/.gemini/GEMINI.md`.
    Rules specific to this repo stay in this file.
-10. **Notes** → Obsidian vault in `~/Notes`, a separate private repo synced by
+10. **Colours** → Catppuccin, set once in `modules/home/theme.nix` (catppuccin/nix plus
+   pinned theme inputs); Neovim's is in `config/nvim/init.lua`. Don't hard-code colours in
+   individual tools. Avoid ports that read files during evaluation (import from derivation):
+   use a pinned `flake = false` input instead, as for starship.
+11. **Notes** → Obsidian vault in `~/Notes`, a separate private repo synced by
    `modules/home/notes.nix`. Never put notes content in this repo.
-11. **Can't be automated** (sign-ins, privacy permissions, FileVault, device pairing)
+12. **Can't be automated** (sign-ins, privacy permissions, FileVault, device pairing)
    → the manual checklist in README.md. Don't try to script around macOS's security prompts.
 
 ## Checking a change

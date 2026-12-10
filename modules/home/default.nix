@@ -11,6 +11,7 @@
     ./agents.nix
     ./notes.nix
     ./cheatsheet.nix
+    ./theme.nix
   ]
   ++ lib.optionals (settings.role == "server") [ ./dev.nix ];
 

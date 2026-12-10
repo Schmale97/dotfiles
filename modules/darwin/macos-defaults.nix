@@ -4,6 +4,8 @@
 {
   system.defaults = {
     NSGlobalDomain = {
+      # Dark mode, to match the Catppuccin Frappé theme (modules/home/theme.nix)
+      AppleInterfaceStyle = "Dark";
       AppleShowAllExtensions = true;
 
       # Fast key repeat, and hold-to-repeat instead of the accent popup

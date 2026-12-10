@@ -48,10 +48,17 @@ vim.opt.rtp:prepend(lazypath)
 
 -- Plugins -------------------------------------------------------------------------
 require("lazy").setup({
+  -- Catppuccin Frappé, matching the rest of the setup (modules/home/theme.nix).
+  -- auto_integrations themes the other plugins below as well.
   {
-    "folke/tokyonight.nvim",
+    "catppuccin/nvim",
+    name = "catppuccin",
     priority = 1000,
-    config = function() vim.cmd.colorscheme("tokyonight-night") end,
+    opts = { flavour = "frappe", auto_integrations = true },
+    config = function(_, opts)
+      require("catppuccin").setup(opts)
+      vim.cmd.colorscheme("catppuccin")
+    end,
   },
 
   { "folke/which-key.nvim", event = "VeryLazy", opts = {} },
@@ -249,6 +256,6 @@ require("lazy").setup({
     end,
   },
 }, {
-  install = { colorscheme = { "tokyonight" } },
+  install = { colorscheme = { "catppuccin" } },
   checker = { enabled = false }, -- update deliberately with :Lazy update
 })
