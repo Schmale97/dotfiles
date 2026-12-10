@@ -60,6 +60,10 @@ let
           desc = "Start the Android emulator";
         }
         {
+          name = "ni / ni <pkg> / nr <script> / nlx <pkg> / nun <pkg>";
+          desc = "Install / add / run / one-off run / remove, with the project's own package manager";
+        }
+        {
           name = "uv init / uv add <pkg> / uv run <cmd>";
           desc = "Python project, dependency, run in its environment";
         }

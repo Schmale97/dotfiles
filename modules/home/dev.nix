@@ -35,6 +35,9 @@
     uv
     # Flutter: FVM installs SDK versions; projects pin theirs in .fvmrc
     fvm
+    # JS: ni/nr/nlx run whichever package manager the project's lockfile uses
+    # (npm, pnpm, yarn or bun), searching upwards so monorepos work
+    ni
 
     # Cloud
     (google-cloud-sdk.withExtraComponents [ google-cloud-sdk.components.gke-gcloud-auth-plugin ])

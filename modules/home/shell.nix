@@ -6,9 +6,6 @@
   settings,
   ...
 }:
-let
-  pm = "${settings.dotfiles}/scripts/node_package_managers.zsh";
-in
 {
   programs.zsh = {
     enable = true;
@@ -33,10 +30,6 @@ in
       ftrail = "<<<\${(F)fpath}";
       lh = ''fc -RI; echo "loaded and showing..."; history;'';
 
-      # Refuse the wrong package manager for a project (checks the lockfile)
-      npm = "${pm} npm";
-      pnpm = "${pm} pnpm";
-      yarn = "${pm} yarn";
       pn = "pnpm";
 
       # Apply changes to this repo

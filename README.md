@@ -153,6 +153,11 @@ switches automatically when you `cd` in.
 | Terraform | mise | `.terraform-version` |
 | Capacitor, Astro, Vercel/Firebase CLIs | Node via mise | `package.json` |
 
+In JS projects, use `ni` (install), `ni <pkg>` (add), `nr <script>` (run) and `nlx` (one-off)
+instead of choosing npm, pnpm, yarn or bun: they pick whichever the project's lockfile uses.
+To enforce one for everyone working on a project, add
+`"preinstall": "npx only-allow pnpm"` to its `package.json`.
+
 Cloud CLIs: `gcloud` (with the GKE auth plugin), `supabase` (its local stack runs on
 OrbStack), `vercel`, `firebase`. Each signs in once per Mac and keeps its token outside this repo.
 
