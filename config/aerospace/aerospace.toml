@@ -36,6 +36,9 @@ on-window-detected = [
     { if = 'test %{app-bundle-id} = com.apple.iphonesimulator', run = 'layout floating' },
     { if = 'test %{app-bundle-id} = com.apple.systempreferences', run = 'layout floating' },
     { if = 'test %{app-bundle-id} = com.apple.ScreenSharing', run = 'layout floating' },
+    # The standalone Android emulator has no stable bundle ID; its app name is
+    # qemu-system-aarch64 (older builds show "Android Emulator").
+    { if = 'test %{app-name} ~= qemu-system || test %{app-name} ~= emulator', run = 'layout floating' },
 ]
 
 [mode.main.binding]
